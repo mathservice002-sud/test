@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 빙고 게임 | Bingo Game</title>
+    <meta name="description" content="아름다운 인터랙티브 빙고 게임">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="header">
+            <h1 class="title">
+                <span class="title-icon">🎱</span>
+                <span class="title-text">BINGO</span>
+                <span class="title-icon">🎱</span>
+            </h1>
+            <p class="subtitle">숫자를 클릭하여 빙고를 완성하세요!</p>
+        </header>
+
+        <div class="game-layout">
+            <!-- Left Panel: Caller -->
+            <aside class="caller-panel glass-card">
+                <h2 class="panel-title">🎯 번호 추첨</h2>
+                
+                <div class="current-number-container">
+                    <div class="current-number-ring">
+                        <div id="currentNumber" class="current-number">?</div>
+                    </div>
+                    <p class="current-label">현재 번호</p>
+                </div>
+
+                <button id="drawBtn" class="draw-btn" onclick="drawNumber()">
+                    <span class="btn-text">번호 뽑기</span>
+                    <span class="btn-icon">🎲</span>
+                </button>
+
+                <button id="autoBtn" class="auto-btn" onclick="toggleAuto()">
+                    <span class="btn-text">자동 추첨</span>
+                    <span class="btn-icon">⚡</span>
+                </button>
+
+                <div class="called-numbers-section">
+                    <h3 class="called-title">추첨된 번호 <span id="calledCount" class="called-count">0</span></h3>
+                    <div id="calledNumbers" class="called-numbers-grid"></div>
+                </div>
+            </aside>
+
+            <!-- Center: Bingo Board -->
+            <main class="board-section">
+                <div class="bingo-board glass-card">
+                    <div class="board-header">
+                        <div class="header-cell header-b">B</div>
+                        <div class="header-cell header-i">I</div>
+                        <div class="header-cell header-n">N</div>
+                        <div class="header-cell header-g">G</div>
+                        <div class="header-cell header-o">O</div>
+                    </div>
+                    <div id="bingoGrid" class="bingo-grid"></div>
+                </div>
+
+                <div class="bingo-counter glass-card">
+                    <div class="counter-item">
+                        <span class="counter-label">빙고</span>
+                        <span id="bingoCount" class="counter-value">0</span>
+                    </div>
+                    <div class="counter-divider"></div>
+                    <div class="counter-item">
+                        <span class="counter-label">목표</span>
+                        <span class="counter-value counter-target">5</span>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Stats -->
+            <aside class="stats-panel glass-card">
+                <h2 class="panel-title">📊 게임 현황</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="markedCount">0</span>
+                            <span class="stat-label">체크됨</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="remainCount">24</span>
+                            <span class="stat-label">남은 칸</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="bingoLines">0</span>
+                            <span class="stat-label">빙고 라인</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎲</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalDrawn">0</span>
+                            <span class="stat-label">추첨 횟수</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <h3 class="progress-title">빙고 진행률</h3>
+                    <div class="progress-bar-container">
+                        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <span id="progressText" class="progress-text">0%</span>
+                </div>
+
+                <div class="bingo-lines-display">
+                    <h3 class="lines-title">완성된 라인</h3>
+                    <div id="completedLines" class="completed-lines">
+                        <p class="no-lines">아직 완성된 라인이 없습니다</p>
+                    </div>
+                </div>
+
+                <button class="reset-btn" onclick="resetGame()">
+                    <span>🔄</span> 새 게임
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Win Modal -->
+    <div id="winModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content glass-card">
+            <div class="modal-fireworks">🎆🎇🎆</div>
+            <h2 class="modal-title">🏆 빙고! 🏆</h2>
+            <p class="modal-subtitle">축하합니다! 5줄 빙고를 완성했습니다!</p>
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <span class="modal-stat-value" id="modalDrawCount">0</span>
+                    <span class="modal-stat-label">추첨 횟수</span>
+                </div>
+                <div class="modal-stat">
+                    <span class="modal-stat-value" id="modalMarkCount">0</span>
+                    <span class="modal-stat-label">체크한 칸</span>
+                </div>
+            </div>
+            <button class="modal-btn" onclick="closeModal(); resetGame();">
+                🔄 새 게임 시작
+            </button>
+            <button class="modal-btn modal-btn-secondary" onclick="closeModal();">
+                계속 진행
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
